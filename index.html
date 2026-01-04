@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hi & Buy Marketplace</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5; }
+    header { background:#007bff; color:#fff; padding:15px; text-align:center; }
+    header h1 { margin:0; font-size:2em; }
+    #cart { position:fixed; top:15px; right:15px; background:#ffc107; padding:10px 15px; border-radius:50px; cursor:pointer; }
+    #cart span { font-weight:bold; }
+    #categories { padding:10px; text-align:center; }
+    #categories button { margin:5px; padding:8px 12px; border:none; background:#007bff; color:#fff; border-radius:4px; cursor:pointer; }
+    #categories button:hover { background:#0056b3; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:15px; padding:15px; }
+    .card { background:#fff; padding:10px; border-radius:6px; box-shadow:0 2px 5px rgba(0,0,0,0.1); text-align:center; }
+    .card img { border-radius:4px; margin-bottom:10px; height:150px; object-fit:cover; width:100%; }
+    .card h3 { margin:5px 0; font-size:1em; }
+    .card p { margin:5px 0; color:#007bff; font-weight:bold; }
+    .card button { background:#28a745; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; }
+    .card button:hover { background:#218838; }
+    #sellForm { padding:15px; background:#fff; margin:15px; border-radius:6px; }
+    #sellForm input { margin:5px; padding:6px; width:calc(50% - 20px); }
+    #sellForm button { padding:6px 12px; background:#007bff; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    #slider { position:relative; overflow:hidden; width:100%; max-height:300px; margin-bottom:20px; }
+    #slider img { width:100%; height:300px; object-fit:cover; }
+    h2 { margin-left:15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hi & Buy Marketplace</h1>
+  </header>
+
+  <div id="cart">Cart: <span id="cartCount">0</span></div>
+
+  <!-- Featured Slider -->
+  <div id="slider">
+    <img id="slideImage" src="https://via.placeholder.com/800x300?text=Featured+1">
+  </div>
+
+  <!-- Category Buttons -->
+  <div id="categories">
+    <button onclick="filterCategory('All')">All</button>
+    <button onclick="filterCategory('Electronics')">Electronics</button>
+    <button onclick="filterCategory('Appliances')">Appliances</button>
+    <button onclick="filterCategory('Shoes')">Shoes</button>
+    <button onclick="filterCategory('Clothes')">Clothes</button>
+    <button onclick="filterCategory('Accessories')">Accessories</button>
+    <button onclick="filterCategory('Beauty')">Beauty</button>
+    <button onclick="filterCategory('Home')">Home</button>
+    <button onclick="filterCategory('Misc')">Misc</button>
+  </div>
+
+  <!-- Top Deals Section -->
+  <h2>Top Deals</h2>
+  <div id="topDeals" class="grid"></div>
+
+  <!-- Category Sections -->
+  <div id="categorySections"></div>
+
+  <!-- Sell Form -->
+  <div id="sellForm">
+    <h3>Sell a Product</h3>
+    <input type="text" id="sellName" placeholder="Product Name">
+    <input type="number" id="sellPrice" placeholder="Price">
+    <input type="text" id="sellCategory" placeholder="Category">
+    <input type="text" id="sellImage" placeholder="Image URL">
+    <button onclick="sellProduct()">Add Product</button>
+  </div>
+
+  <script>
+    // 50+ Products with working placeholder images
+    let products = [
+      {name:'Samsung Galaxy S23 Ultra',price:825000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=Samsung+S23+Ultra'},
+      {name:'Apple iPhone 14 Pro Max',price:1075000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=iPhone+14+Pro+Max'},
+      {name:'Sony WH‑1000XM4',price:180000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=Sony+Headphones'},
+      {name:'LG 360L Fridge',price:540000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=LG+Fridge'},
+      {name:'Samsung AC 1.5 HP',price:380000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=Samsung+AC'},
+      {name:'Philips Toaster Oven',price:15000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=Philips+Oven'},
+      {name:'Nike Air Max 270',price:68000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Nike+Air+Max+270'},
+      {name:'Adidas UltraBoost',price:95000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Adidas+UltraBoost'},
+      {name:'Levi’s 511 Slim Jeans',price:25000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=Levis+511+Jeans'},
+      {name:'Tommy Hilfiger Polo',price:45000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=Tommy+Polo'},
+      {name:'Apple Watch Series 9',price:580000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=Apple+Watch'},
+      {name:'Ray‑Ban Aviator',price:55000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=RayBan+Aviator'},
+      {name:'Vaseline Lotion',price:2900,category:'Beauty',image:'https://via.placeholder.com/200x150?text=Vaseline+Lotion'},
+      {name:'Prestige Non-Stick Pan',price:25000,category:'Home',image:'https://via.placeholder.com/200x150?text=Prestige+Pan'},
+      {name:'USB Flash Drive 64GB',price:3000,category:'Misc',image:'https://via.placeholder.com/200x150?text=USB+64GB'},
+      {name:'HP Laptop',price:450000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=HP+Laptop'},
+      {name:'Dell Inspiron Laptop',price:420000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=Dell+Inspiron'},
+      {name:'Canon EOS M50 Camera',price:350000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=Canon+Camera'},
+      {name:'Bosch Mixer',price:25000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=Bosch+Mixer'},
+      {name:'Samsung Microwave',price:42000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=Samsung+Microwave'},
+      {name:'Puma Sneakers',price:45000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Puma+Sneakers'},
+      {name:'Reebok Classic',price:48000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Reebok+Classic'},
+      {name:'Zara Jacket',price:55000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=Zara+Jacket'},
+      {name:'H&M T-Shirt',price:12000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=H&M+T-Shirt'},
+      {name:'Gucci Belt',price:120000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=Gucci+Belt'},
+      {name:'Michael Kors Watch',price:220000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=MK+Watch'},
+      {name:'L’Oreal Shampoo',price:4500,category:'Beauty',image:'https://via.placeholder.com/200x150?text=L’Oreal+Shampoo'},
+      {name:'Nivea Body Lotion',price:3200,category:'Beauty',image:'https://via.placeholder.com/200x150?text=Nivea+Lotion'},
+      {name:'Ikea Table',price:35000,category:'Home',image:'https://via.placeholder.com/200x150?text=Ikea+Table'},
+      {name:'Ikea Chair',price:18000,category:'Home',image:'https://via.placeholder.com/200x150?text=Ikea+Chair'},
+      {name:'Anker Power Bank',price:12000,category:'Misc',image:'https://via.placeholder.com/200x150?text=Anker+Power+Bank'},
+      {name:'SanDisk 128GB SD Card',price:8000,category:'Misc',image:'https://via.placeholder.com/200x150?text=SanDisk+128GB'},
+      {name:'Google Pixel 7',price:600000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=Google+Pixel+7'},
+      {name:'OnePlus 11',price:500000,category:'Electronics',image:'https://via.placeholder.com/200x150?text=OnePlus+11'},
+      {name:'KitchenAid Mixer',price:80000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=KitchenAid+Mixer'},
+      {name:'Sony Bravia TV',price:650000,category:'Appliances',image:'https://via.placeholder.com/200x150?text=Sony+TV'},
+      {name:'Converse All Star',price:32000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Converse+All+Star'},
+      {name:'Vans Old Skool',price:28000,category:'Shoes',image:'https://via.placeholder.com/200x150?text=Vans+Old+Skool'},
+      {name:'Ralph Lauren Shirt',price:75000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=Ralph+Shirt'},
+      {name:'Levis Jacket',price:85000,category:'Clothes',image:'https://via.placeholder.com/200x150?text=Levis+Jacket'},
+      {name:'Fossil Watch',price:90000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=Fossil+Watch'},
+      {name:'Oakley Sunglasses',price:70000,category:'Accessories',image:'https://via.placeholder.com/200x150?text=Oakley+Sunglasses'},
+      {name:'Dove Soap',price:800,category:'Beauty',image:'https://via.placeholder.com/200x150?text=Dove+Soap'},
+      {name:'Himalaya Lotion',price:2500,category:'Beauty',image:'https://via.placeholder.com/200x150?text=Himalaya+Lotion'},
+      {name:'Home Centre Rug',price:40000,category:'Home',image:'https://via.placeholder.com/200x150?text=Home+Rug'},
+      {name:'Philips LED Lamp',price:15000,category:'Home',image:'https://via.placeholder.com/200x150?text=Philips+Lamp'},
+      {name:'Logitech Mouse',price:8000,category:'Misc',image:'https://via.placeholder.com/200x150?text=Logitech+Mouse'},
+      {name:'HP Keyboard',price:6000,category:'Misc',image:'https://via.placeholder.com/200x150?text=HP+Keyboard'}
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // Render Top Deals
+    const topDealsDiv = document.getElementById('topDeals');
+    products.slice(0,6).forEach((p,i)=>{
+      topDealsDiv.innerHTML += `<div class="card">
+        <img src="${p.image}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p>₦${p.price.toLocaleString()}</p>
+        <button onclick="addToCart(${i})">Add to Cart</button>
+      </div>`;
+    });
+
+    // Render Category Sections
+    const categorySection = document.getElementById('categorySections');
+    const categories = ['Electronics','Appliances','Shoes','Clothes','Accessories','Beauty','Home','Misc'];
+    categories.forEach(cat=>{
+      const section = document.createElement('div');
+      section.innerHTML = `<h2>${cat}</h2><div class="grid" id="${cat}Div"></div>`;
+      categorySection.appendChild(section);
+      const catDiv = document.getElementById(`${cat}Div`);
+      products.filter(p=>p.category===cat).slice(0,5).forEach((p,i)=>{
+        catDiv.innerHTML += `<div class="card">
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>₦${p.price.toLocaleString()}</p>
+          <button onclick="addToCart(${products.indexOf(p)})">Add to Cart</button>
+        </div>`;
+      });
+    });
+
+    // Slider
+    const featuredImages = [
+      'https://via.placeholder.com/800x300?text=Featured+1',
+      'https://via.placeholder.com/800x300?text=Featured+2',
+      'https://via.placeholder.com/800x300?text=Featured+3'
+    ];
+    let currentSlide=0;
+    setInterval(()=>{
+      currentSlide=(currentSlide+1)%featuredImages.length;
+      document.getElementById('slideImage').src=featuredImages[currentSlide];
+    },3000);
+
+    // Cart Functions
+    function addToCart(index){
+      cart.push(products[index]);
+      localStorage.setItem('cart',JSON.stringify(cart));
+      document.getElementById('cartCount').textContent=cart.length;
+      alert(`${products[index].name} added to cart`);
+    }
+
+    // Sell Product
+    function sellProduct(){
+      const name=document.getElementById('sellName').value;
+      const price=Number(document.getElementById('sellPrice').value);
+      const category=document.getElementById('sellCategory').value;
+      const image=document.getElementById('sellImage').value;
+      if(!name || !price || !category || !image){ alert('Please fill all fields'); return; }
+      const newProduct={name, price, category, image};
+      products.push(newProduct);
+      localStorage.setItem('products', JSON.stringify(products));
+      alert(`${name} added successfully`);
+      location.reload();
+    }
+
+    // Filter by Category
+    function filterCategory(cat){
+      if(cat==='All'){ location.reload(); return; }
+      document.getElementById('categorySections').innerHTML='';
+      document.getElementById('topDeals').innerHTML='';
+      const filtered=products.filter(p=>p.category===cat);
+      const section=document.createElement('div');
+      section.innerHTML=`<h2>${cat}</h2><div class="grid" id="filteredDiv"></div>`;
+      document.getElementById('categorySections').appendChild(section);
+      const div=document.getElementById('filteredDiv');
+      filtered.forEach((p,i)=>{
+        div.innerHTML+=`<div class="card">
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>₦${p.price.toLocaleString()}</p>
+          <button onclick="addToCart(${products.indexOf(p)})">Add to Cart</button>
+        </div>`;
+      });
+    }
+
+    // Init Cart Count
+    document.getElementById('cartCount').textContent=cart.length;
+  </script>
+</body>
+</html>
